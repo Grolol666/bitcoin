@@ -8,7 +8,6 @@
 #include <script/script.h>
 #include <script/script_error.h>
 #include <test/data/p2mr_spending.json.h>
-#include <test/util/json.h>
 #include <test/util/setup_common.h>
 #include <tinyformat.h>
 #include <uint256.h>
@@ -63,7 +62,9 @@ BOOST_FIXTURE_TEST_SUITE(p2mr_tests, BasicTestingSetup)
 
 BOOST_AUTO_TEST_CASE(bip360_valid_spends)
 {
-    const UniValue vectors = read_json(json_tests::p2mr_spending);
+    // The BIP 360 vector file is a JSON object, not an array, so read_json() does not apply.
+    UniValue vectors;
+    BOOST_REQUIRE(vectors.read(json_tests::p2mr_spending));
     const auto& groups{vectors["scriptPathSpending"].getValues()};
     BOOST_REQUIRE(!groups.empty());
 
@@ -98,7 +99,9 @@ BOOST_AUTO_TEST_CASE(bip360_valid_spends)
 
 BOOST_AUTO_TEST_CASE(bip360_invalid_spends)
 {
-    const UniValue vectors = read_json(json_tests::p2mr_spending);
+    // The BIP 360 vector file is a JSON object, not an array, so read_json() does not apply.
+    UniValue vectors;
+    BOOST_REQUIRE(vectors.read(json_tests::p2mr_spending));
     const auto& cases{vectors["invalidSpending"].getValues()};
     BOOST_REQUIRE(!cases.empty());
 
