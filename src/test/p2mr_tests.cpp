@@ -156,7 +156,7 @@ BOOST_AUTO_TEST_CASE(p2mr_depth_zero_is_anyone_can_spend)
     mtx.version = 2;
     mtx.vin.resize(1);
     mtx.vout.emplace_back(1000, CScript{} << OP_TRUE);
-    mtx.vin[0].scriptWitness.stack = {script, {TAPROOT_LEAF_TAPSCRIPT | 1}};
+    mtx.vin[0].scriptWitness = CScriptWitness{std::vector<std::vector<unsigned char>>{script, {TAPROOT_LEAF_TAPSCRIPT | 1}}};
     const std::vector<CTxOut> spent_outputs{CTxOut{2000, spk}};
 
     ScriptError err;
@@ -164,7 +164,7 @@ BOOST_AUTO_TEST_CASE(p2mr_depth_zero_is_anyone_can_spend)
     BOOST_CHECK_EQUAL(err, SCRIPT_ERR_OK);
 
     // The unused low bit of the control byte must be 1.
-    mtx.vin[0].scriptWitness.stack = {script, {TAPROOT_LEAF_TAPSCRIPT}};
+    mtx.vin[0].scriptWitness = CScriptWitness{std::vector<std::vector<unsigned char>>{script, {TAPROOT_LEAF_TAPSCRIPT}}};
     BOOST_CHECK(!VerifyInput(CTransaction{mtx}, 0, spent_outputs, P2MR_FLAGS, err));
     BOOST_CHECK_EQUAL(err, SCRIPT_ERR_P2MR_WRONG_CONTROL_BYTE);
 }
