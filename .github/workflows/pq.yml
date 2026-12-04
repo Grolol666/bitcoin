@@ -1,0 +1,45 @@
+# Lean build-and-test job for the post-quantum study branch of this fork.
+# It is not part of Bitcoin Core's CI.
+name: PQ
+
+on:
+  push:
+    branches:
+      - pq
+  workflow_dispatch:
+
+concurrency:
+  group: pq-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: 'Linux build, unit tests'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install dependencies
+        run: |
+          sudo apt-get update --error-on=any
+          sudo apt-get install -y ccache build-essential cmake ninja-build pkgconf python3-zmq libboost-dev libsqlite3-dev libzmq3-dev
+      - name: Restore ccache
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ccache
+          key: pq-ccache-${{ github.sha }}
+          restore-keys: pq-ccache-
+      - name: Configure
+        run: cmake -B build -G Ninja -DENABLE_IPC=OFF -DWITH_ZMQ=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-O2 -g0" -DCMAKE_C_FLAGS_RELWITHDEBINFO="-O2 -g0"
+      - name: Build
+        run: cmake --build build -j "$(nproc)"
+      - name: P2MR unit tests
+        run: ./build/bin/test_bitcoin --run_test=p2mr_tests --log_level=test_suite
+      - name: All unit tests
+        run: ctest --test-dir build -j "$(nproc)" --output-on-failure
+      - name: ccache statistics
+        if: always()
+        run: ccache --show-stats
