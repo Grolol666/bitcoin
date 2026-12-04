@@ -80,6 +80,9 @@ typedef enum ScriptError_t
     SCRIPT_ERR_TAPSCRIPT_MINIMALIF,
     SCRIPT_ERR_TAPSCRIPT_EMPTY_PUBKEY,
 
+    /* Pay-to-Merkle-Root (BIP 360) */
+    SCRIPT_ERR_P2MR_WRONG_CONTROL_BYTE,
+
     /* Constant scriptCode */
     SCRIPT_ERR_OP_CODESEPARATOR,
     SCRIPT_ERR_SIG_FINDANDDELETE,
